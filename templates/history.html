@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AutoMinutes — History</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,700;1,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#FFFBF7;color:#1C1917;min-height:100vh;}
+
+/* ── NAV ── */
+nav{background:#fff;border-bottom:1px solid #F5F0EB;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(234,88,12,0.06);}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#EA580C,#F97316);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(234,88,12,0.3);}
+.nav-mark svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;}
+.nav-name{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#1C1917;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#78716C;text-decoration:none;border:1.5px solid #E7E5E4;border-radius:9px;padding:7px 14px;background:#fff;transition:all 0.2s;}
+.nav-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;}
+.nav-btn:hover{color:#1C1917;border-color:#D6D3D1;}
+.nav-btn.active{background:#FFF7ED;border-color:#FED7AA;color:#C2410C;}
+
+/* ── MAIN ── */
+main{max-width:960px;margin:0 auto;padding:40px 24px 80px;}
+
+/* ── PAGE HERO ── */
+.page-hero{margin-bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.ph-tag{display:inline-flex;align-items:center;gap:7px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;color:#C2410C;margin-bottom:10px;}
+.ph-tag-dot{width:6px;height:6px;border-radius:50%;background:#EA580C;animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.7);}}
+.ph-title{font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:#1C1917;letter-spacing:-0.8px;}
+.ph-sub{font-size:14px;color:#78716C;margin-top:5px;}
+.new-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;background:linear-gradient(135deg,#EA580C,#F97316);color:#fff;border-radius:11px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 16px rgba(234,88,12,0.35);transition:all 0.2s;}
+.new-btn svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;}
+.new-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(234,88,12,0.45);}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:#fff;border:1.5px solid #F0EBE3;border-radius:14px;padding:16px 18px;box-shadow:0 2px 12px rgba(234,88,12,0.04);}
+.sc-n{font-size:28px;font-weight:800;color:#EA580C;line-height:1;}
+.sc-l{font-size:11px;font-weight:700;color:#A8A29E;margin-top:3px;text-transform:uppercase;letter-spacing:0.4px;}
+
+/* ── FILTERS ── */
+.filters{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.filter-btn{font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;border:1.5px solid #E7E5E4;background:#fff;color:#78716C;cursor:pointer;transition:all 0.15s;}
+.filter-btn:hover{border-color:#FED7AA;color:#C2410C;}
+.filter-btn.active{background:#FFF7ED;border-color:#FED7AA;color:#EA580C;}
+.search-wrap{margin-left:auto;position:relative;}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:#A8A29E;fill:none;stroke-width:2;pointer-events:none;}
+.search-wrap input{background:#fff;border:1.5px solid #E7E5E4;border-radius:9px;padding:8px 12px 8px 34px;font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;color:#1C1917;outline:none;width:210px;transition:all 0.2s;}
+.search-wrap input:focus{border-color:#EA580C;box-shadow:0 0 0 3px rgba(234,88,12,0.1);}
+.search-wrap input::placeholder{color:#D4CBBB;}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:80px 24px;background:#fff;border:1.5px solid #F0EBE3;border-radius:20px;box-shadow:0 2px 16px rgba(234,88,12,0.04);}
+.empty-icon{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:2px solid #FED7AA;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+.empty-icon svg{width:32px;height:32px;stroke:#EA580C;fill:none;stroke-width:1.5;}
+.empty h3{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:#1C1917;margin-bottom:8px;}
+.empty p{font-size:14px;color:#78716C;max-width:320px;margin:0 auto 24px;line-height:1.6;}
+.empty a{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:linear-gradient(135deg,#EA580C,#F97316);color:#fff;border-radius:11px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 16px rgba(234,88,12,0.3);}
+.empty a svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;}
+
+/* ── MEETING CARDS ── */
+.meetings-grid{display:flex;flex-direction:column;gap:12px;}
+.m-card{background:#fff;border:1.5px solid #F0EBE3;border-radius:16px;overflow:hidden;box-shadow:0 2px 14px rgba(234,88,12,0.04);transition:all 0.2s;animation:cardIn 0.4s ease both;}
+.m-card:hover{border-color:#FED7AA;box-shadow:0 6px 28px rgba(234,88,12,0.1);transform:translateY(-2px);}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.m-card:nth-child(2){animation-delay:.06s;}
+.m-card:nth-child(3){animation-delay:.12s;}
+.m-card:nth-child(4){animation-delay:.18s;}
+.m-card:nth-child(5){animation-delay:.24s;}
+.m-card:nth-child(6){animation-delay:.30s;}
+
+.mc-top{padding:16px 20px;display:flex;align-items:flex-start;gap:14px;}
+.mc-stripe{width:4px;min-height:50px;border-radius:2px;background:linear-gradient(180deg,#EA580C,#FBBF24);flex-shrink:0;margin-top:2px;}
+.mc-main{flex:1;min-width:0;}
+.mc-title{font-size:15px;font-weight:700;color:#1C1917;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mc-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.mc-tag{display:flex;align-items:center;gap:5px;font-size:11px;color:#78716C;font-weight:500;}
+.mc-tag svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;}
+.mc-chips{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;}
+.chip{font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px;}
+.chip.dec{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;}
+.chip.act{background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;}
+.chip.pts{background:#F0FDF4;color:#15803D;border:1px solid #86EFAC;}
+
+.mc-bar{background:#FAFAF9;border-top:1px solid #FAF6F2;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.mc-org{font-size:11px;color:#A8A29E;font-weight:500;}
+.mc-actions{display:flex;align-items:center;gap:6px;}
+.mc-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;text-decoration:none;border:1.5px solid #E7E5E4;background:#fff;color:#78716C;transition:all 0.15s;cursor:pointer;}
+.mc-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;}
+.mc-btn:hover{color:#1C1917;border-color:#D6D3D1;}
+.mc-btn.dl{background:#F0FDF4;border-color:#86EFAC;color:#15803D;}
+.mc-btn.dl:hover{background:#DCFCE7;}
+.mc-btn.del{color:#DC2626;border-color:#FECACA;background:#fff;}
+.mc-btn.del:hover{background:#FEF2F2;}
+
+@media(max-width:700px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .search-wrap{margin-left:0;width:100%;}
+  .search-wrap input{width:100%;}
+  .mc-chips{display:none;}
+  nav{padding:0 20px;}
+  main{padding:28px 16px 60px;}
+  .ph-title{font-size:24px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-mark">
+      <svg viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M17 3H7a2 2 0 00-2 2v16l3-3 2 3 2-3 2 3 2-3 3 3V5a2 2 0 00-2-2z"/></svg>
+    </div>
+    <span class="nav-name">AutoMinutes</span>
+  </div>
+  <div class="nav-right">
+    <a href="/" class="nav-btn">
+      <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      New Minutes
+    </a>
+    <a href="/history" class="nav-btn active">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      History
+    </a>
+    <a href="/logout" class="nav-btn">Sign out</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-hero">
+    <div class="ph-left">
+      <div class="ph-tag"><div class="ph-tag-dot"></div> Meeting archive</div>
+      <div class="ph-title">Minutes History</div>
+      <div class="ph-sub">All your generated meeting minutes — newest first</div>
+    </div>
+    <div class="ph-right">
+      <a href="/" class="new-btn">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Minutes
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats passed from Python as pre-computed values -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="sc-n">{{ total_meetings }}</div>
+      <div class="sc-l">Total Meetings</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-n">{{ total_decisions }}</div>
+      <div class="sc-l">Decisions Made</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-n">{{ total_actions }}</div>
+      <div class="sc-l">Action Items</div>
+    </div>
+    <div class="stat-card">
+      <div class="sc-n">{{ total_duration }}m</div>
+      <div class="sc-l">Total Duration</div>
+    </div>
+  </div>
+
+  {% if meetings %}
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterCards('all',this)">All</button>
+    <button class="filter-btn" onclick="filterCards('recent',this)">This Month</button>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search by title or org…" oninput="searchCards(this.value)"/>
+    </div>
+  </div>
+
+  <div class="meetings-grid" id="meetingsGrid">
+    {% for m in meetings %}
+    <div class="m-card"
+         data-title="{{ (m.title or '') | lower }}"
+         data-org="{{ (m.organization or '') | lower }}"
+         data-date="{{ m.date or '' }}">
+      <div class="mc-top">
+        <div class="mc-stripe"></div>
+        <div class="mc-main">
+          <div class="mc-title">{{ m.title or 'Untitled Meeting' }}</div>
+          <div class="mc-meta">
+            <span class="mc-tag">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              {{ m.date or '—' }}
+            </span>
+            <span class="mc-tag">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {{ m.duration or '—' }} min
+            </span>
+            {% if m.organization %}
+            <span class="mc-tag">
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+              {{ m.organization }}{% if m.department %} · {{ m.department }}{% endif %}
+            </span>
+            {% endif %}
+            <span class="mc-tag">
+              <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              {{ m.created_at.strftime('%d %b %Y, %H:%M') if m.created_at else '—' }}
+            </span>
+          </div>
+        </div>
+        <!-- Chip counts are pre-computed and stored in data attributes -->
+        <div class="mc-chips">
+          <span class="chip dec" data-count="{{ m.dec_count }}">{{ m.dec_count }} decision{{ 's' if m.dec_count != 1 }}</span>
+          <span class="chip act" data-count="{{ m.act_count }}">{{ m.act_count }} action{{ 's' if m.act_count != 1 }}</span>
+          <span class="chip pts" data-count="{{ m.pts_count }}">{{ m.pts_count }} point{{ 's' if m.pts_count != 1 }}</span>
+        </div>
+      </div>
+
+      <div class="mc-bar">
+        <span class="mc-org">
+          ID #{{ m.id }}{% if m.organization %} · {{ m.organization }}{% endif %}
+        </span>
+        <div class="mc-actions">
+          <a href="/download/{{ m.id }}" class="mc-btn dl">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download .docx
+          </a>
+          <a href="/delete/{{ m.id }}"
+             class="mc-btn del"
+             onclick="return confirm('Permanently delete this meeting record?')">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            Delete
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <h3>No minutes yet</h3>
+    <p>You haven't generated any meeting minutes yet. Upload a recording to get started.</p>
+    <a href="/">
+      <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Generate your first minutes
+    </a>
+  </div>
+  {% endif %}
+</main>
+
+<script>
+function filterCards(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const now = new Date();
+  document.querySelectorAll('.m-card').forEach(c => {
+    if (type === 'all') { c.style.display = ''; return; }
+    if (type === 'recent') {
+      const d = new Date(c.dataset.date);
+      c.style.display = (
+        d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+      ) ? '' : 'none';
+    }
+  });
+}
+function searchCards(val) {
+  const v = val.toLowerCase().trim();
+  document.querySelectorAll('.m-card').forEach(c => {
+    const match = !v || c.dataset.title.includes(v) || c.dataset.org.includes(v);
+    c.style.display = match ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

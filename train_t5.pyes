@@ -1,0 +1,87 @@
+import json
+import torch
+from transformers import T5Tokenizer, T5ForConditionalGeneration, Trainer, TrainingArguments, DataCollatorForSeq2Seq
+from datasets import Dataset
+
+# --- 1. Load training data ---
+with open("dataset/training_data.json", "r") as f:
+    data = json.load(f)
+
+# Check if data is in 'input'/'output' format
+for entry in data[:1]:
+    print(entry.keys())
+
+# --- 2. Convert to HuggingFace Dataset ---
+dataset = Dataset.from_list(data)
+
+# --- 3. Load T5 tokenizer and model ---
+tokenizer = T5Tokenizer.from_pretrained("t5-small")
+model = T5ForConditionalGeneration.from_pretrained("t5-small")
+
+# --- 4. Tokenize data ---
+max_input_length = 512
+max_output_length = 128
+
+def preprocess(example):
+    # Encode the input text
+    input_enc = tokenizer(
+        text=example['input'],       # must use 'text='
+        max_length=512,
+        truncation=True,
+        padding="max_length"
+    )
+
+    # Encode the target text (the summary/labels)
+    label_enc = tokenizer(
+        text_target=example['output'],  # must use 'text_target='
+        max_length=512,
+        truncation=True,
+        padding="max_length"
+    )
+
+    return {
+        "input_ids": input_enc["input_ids"],
+        "attention_mask": input_enc["attention_mask"],
+        "labels": label_enc["input_ids"]
+    }
+
+
+   
+
+tokenized_dataset = dataset.map(preprocess, batched=False)
+
+# --- 5. Set training arguments ---
+training_args = TrainingArguments(
+    output_dir="t5_meeting_model",
+    overwrite_output_dir=True,
+    num_train_epochs=3,
+    per_device_train_batch_size=1,
+    save_steps=500,
+    save_total_limit=2,
+    logging_steps=50,
+    learning_rate=5e-5,
+    weight_decay=0.01,
+    evaluation_strategy="no",
+    report_to="none"  # disables wandb or other reporting
+)
+
+data_collator = DataCollatorForSeq2Seq(tokenizer, model=model)
+
+# --- 6. Initialize Trainer ---
+trainer = Trainer(
+    model=model,
+    args=training_args,
+    train_dataset=tokenized_dataset,
+    tokenizer=tokenizer,
+    data_collator=data_collator
+)
+
+# --- 7. Train the model ---
+print("Starting training...")
+trainer.train()
+
+# --- 8. Save the trained model ---
+trainer.save_model("t5_meeting_model")
+tokenizer.save_pretrained("t5_meeting_model")
+model.save_pretrained("t5_meeting_model")
+

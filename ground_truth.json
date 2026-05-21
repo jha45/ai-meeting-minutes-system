@@ -1,0 +1,66 @@
+[
+  {
+    "audio_file": "test_audio/test1.mp3",
+    "ground_truth_transcript": "the meeting was called to order at 10 am on march 15 2026 present were john smith sarah johnson and ram bahadur the meeting was chaired by john smith and held at conference room a it was decided that the budget for q2 will be increased by 15 percent sarah johnson agreed to prepare the revised budget report by march 20 the team approved the new website design ram bahadur completed the development by april 1 there being no further business the meeting was closed",
+    "ground_truth_decisions": [
+      "It was decided that the budget for Q2 will be increased by 15 percent",
+      "The team approved the new website design"
+    ],
+    "ground_truth_actions": [
+      "Sarah Johnson agreed to prepare the revised budget report by March 20",
+      "Ram Bahadur completed the development by April 1"
+    ],
+    "ground_truth_points": [
+      "The meeting was called to order at 10 am on March 15 2026",
+      "Present were John Smith Sarah Johnson and Ram Bahadur",
+      "First agenda item was the quarterly budget",
+      "The team reviewed the Q1 expenses",
+      "It was decided that the budget for Q2 will be increased by 15 percent",
+      "The second agenda item was the new website launch",
+      "Ram Bahadur completed the development by April 1"
+    ],
+    "ground_truth_members": [
+      "John Smith",
+      "Sarah Johnson",
+      "Ram Bahadur"
+    ],
+    "ground_truth_chairperson": "John Smith",
+    "ground_truth_venue": "Conference Room A"
+  },
+  {
+    "audio_file": "test_audio/test4.mp3",
+    "ground_truth_transcript": "the academic committee meeting was called to order at 10 30 am on april 8 2026 present were dr kamala thapa dr suresh adhikari dr meena khaki dr prabhat shrestha and dr laxmi bhattari the meeting was chaired by dr kamala thapa and held at the academic block conference room it was decided that three new courses will be added to the curriculum dr suresh adhikari will prepare the detailed course outlines by april 25 it was resolved that the mandatory internship duration will be extended from six weeks to twelve weeks dr meena khaki will draft the revised internship policy document by may 1 dr laxmi bhattari will design the new internship assessment rubric by may 5 it was approved that each faculty member will be required to publish a minimum of two research papers per year dr prabhat shrestha will prepare a research support policy by april 30 it was decided that the minimum attendance requirement will be increased to 80 percent dr laxmi bhattari will update the student handbook with the new policy by april 20 there being no further business the academic committee meeting was formally closed",
+    "ground_truth_decisions": [
+      "Three new courses will be added to the curriculum",
+      "COBOL programming will be converted to an optional elective",
+      "The mandatory internship duration will be extended from six weeks to twelve weeks",
+      "Each faculty member will be required to publish a minimum of two research papers per year",
+      "The minimum attendance requirement will be increased to 80 percent",
+      "A 10 percent participation component will be added to all course assessments"
+    ],
+    "ground_truth_actions": [
+      "Dr Suresh Adhikari will prepare the detailed course outlines by April 25",
+      "Dr Meena Khaki will draft the revised internship policy document by May 1",
+      "Dr Laxmi Bhattari will design the new internship assessment rubric by May 5",
+      "Dr Prabhat Shrestha will prepare a research support policy by April 30",
+      "Dr Laxmi Bhattari will update the student handbook with the new policy by April 20"
+    ],
+    "ground_truth_points": [
+      "Three new courses recommended including machine learning cloud computing and professional ethics",
+      "COBOL programming converted to optional elective",
+      "Mandatory internship extended from six weeks to twelve weeks effective from 2026 to 2027",
+      "Research publication target of two papers per year per faculty member approved",
+      "Minimum attendance increased from previous requirement to 80 percent",
+      "10 percent participation component added to course assessments"
+    ],
+    "ground_truth_members": [
+      "Dr Kamala Thapa",
+      "Dr Suresh Adhikari",
+      "Dr Meena Khaki",
+      "Dr Prabhat Shrestha",
+      "Dr Laxmi Bhattari"
+    ],
+    "ground_truth_chairperson": "Dr Kamala Thapa",
+    "ground_truth_venue": "Academic Block Conference Room"
+  }
+]

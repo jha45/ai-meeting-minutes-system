@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AutoMinutes — WER Evaluation</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,700;1,600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#FFFBF7;color:#1C1917;min-height:100vh;}
+
+/* ── NAV ── */
+nav{background:#fff;border-bottom:1px solid #F5F0EB;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(234,88,12,0.06);}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#EA580C,#F97316);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(234,88,12,0.3);}
+.nav-mark svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;}
+.nav-name{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#1C1917;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#78716C;text-decoration:none;border:1.5px solid #E7E5E4;border-radius:9px;padding:7px 14px;background:#fff;transition:all 0.2s;}
+.nav-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;}
+.nav-btn:hover{color:#1C1917;border-color:#D6D3D1;}
+.nav-btn.active{background:#FFF7ED;border-color:#FED7AA;color:#C2410C;}
+
+/* ── MAIN ── */
+main{max-width:1080px;margin:0 auto;padding:40px 24px 80px;}
+
+/* ── PAGE HERO ── */
+.page-hero{margin-bottom:32px;}
+.ph-tag{display:inline-flex;align-items:center;gap:7px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:700;color:#C2410C;margin-bottom:10px;}
+.ph-tag-dot{width:6px;height:6px;border-radius:50%;background:#EA580C;animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.7);}}
+.ph-title{font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:#1C1917;letter-spacing:-0.8px;}
+.ph-sub{font-size:14px;color:#78716C;margin-top:5px;line-height:1.6;}
+
+/* ── UPLOAD SECTION ── */
+.upload-card{background:#fff;border:1.5px dashed #E7DDD4;border-radius:18px;padding:32px;text-align:center;margin-bottom:28px;transition:all 0.25s;cursor:pointer;position:relative;}
+.upload-card:hover,.upload-card.drag{border-color:#EA580C;background:#FFF7ED;box-shadow:0 0 0 4px rgba(234,88,12,0.08);}
+.upload-card input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uc-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1.5px solid #FED7AA;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.uc-icon svg{width:24px;height:24px;stroke:#EA580C;fill:none;stroke-width:1.8;}
+.uc-title{font-size:15px;font-weight:700;color:#1C1917;margin-bottom:4px;}
+.uc-sub{font-size:13px;color:#78716C;}
+.uc-badge{display:inline-flex;align-items:center;gap:5px;margin-top:12px;background:#F0FDF4;border:1px solid #86EFAC;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:#15803D;}
+
+/* ── SUMMARY STATS ── */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.s-card{background:#fff;border:1.5px solid #F0EBE3;border-radius:16px;padding:20px 18px;box-shadow:0 2px 14px rgba(234,88,12,0.04);position:relative;overflow:hidden;animation:cardIn 0.5s ease both;}
+.s-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;}
+.s-card.or::after{background:linear-gradient(90deg,#EA580C,#F97316);}
+.s-card.gr::after{background:linear-gradient(90deg,#16A34A,#22C55E);}
+.s-card.bl::after{background:linear-gradient(90deg,#2563EB,#60A5FA);}
+.s-card.am::after{background:linear-gradient(90deg,#D97706,#FBBF24);}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.s-card:nth-child(2){animation-delay:.05s;}
+.s-card:nth-child(3){animation-delay:.10s;}
+.s-card:nth-child(4){animation-delay:.15s;}
+.sc-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:#A8A29E;margin-bottom:8px;}
+.sc-value{font-size:34px;font-weight:800;line-height:1;margin-bottom:4px;}
+.s-card.or .sc-value{color:#EA580C;}
+.s-card.gr .sc-value{color:#16A34A;}
+.s-card.bl .sc-value{color:#2563EB;}
+.s-card.am .sc-value{color:#D97706;}
+.sc-sub{font-size:12px;color:#A8A29E;}
+.sc-pill{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 10px;border-radius:10px;font-size:10px;font-weight:700;}
+.sc-pill.good{background:#F0FDF4;color:#15803D;border:1px solid #86EFAC;}
+.sc-pill.warn{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;}
+.sc-pill.info{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;}
+
+/* ── SECTION HEADER ── */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:18px;margin-top:36px;}
+.sec-head h2{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:#1C1917;}
+.sec-head .badge{font-size:11px;font-weight:700;padding:3px 12px;border-radius:10px;background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;}
+.sec-line{flex:1;height:1px;background:#F5EFE8;}
+
+/* ── CHART CARD ── */
+.chart-card{background:#fff;border:1.5px solid #F0EBE3;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(234,88,12,0.06);margin-bottom:20px;animation:cardIn 0.5s 0.2s ease both;}
+.chart-head{padding:20px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ch-title{font-size:15px;font-weight:700;color:#1C1917;margin-bottom:3px;}
+.ch-sub{font-size:12px;color:#78716C;}
+.chart-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#78716C;}
+.leg-dot{width:10px;height:10px;border-radius:3px;}
+.chart-body{padding:20px 24px 24px;}
+.chart-wrap{position:relative;height:280px;}
+
+/* ── WER TABLE ── */
+.table-card{background:#fff;border:1.5px solid #F0EBE3;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(234,88,12,0.06);margin-bottom:20px;animation:cardIn 0.5s 0.3s ease both;}
+.table-head{padding:18px 24px;border-bottom:1px solid #FAF6F2;display:flex;align-items:center;justify-content:space-between;}
+.th-title{font-size:15px;font-weight:700;color:#1C1917;}
+.th-sub{font-size:12px;color:#78716C;margin-top:2px;}
+table.wer-table{width:100%;border-collapse:collapse;}
+table.wer-table thead th{background:#FFF7ED;padding:10px 16px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#78716C;border-bottom:2px solid #FED7AA;white-space:nowrap;}
+table.wer-table tbody td{padding:12px 16px;border-bottom:1px solid #FAF6F2;font-size:13px;color:#1C1917;vertical-align:middle;}
+table.wer-table tbody tr:last-child td{border-bottom:none;}
+table.wer-table tbody tr:hover td{background:#FFFBF7;}
+.wer-bar-wrap{display:flex;align-items:center;gap:10px;}
+.wer-bar-bg{flex:1;height:7px;background:#F5F0EB;border-radius:4px;overflow:hidden;min-width:80px;}
+.wer-bar-fill{height:100%;border-radius:4px;transition:width 0.8s ease;}
+.wer-val{font-size:13px;font-weight:800;min-width:42px;text-align:right;}
+.badge-wer{display:inline-flex;padding:3px 10px;border-radius:8px;font-size:10px;font-weight:800;}
+.badge-wer.low{background:#F0FDF4;color:#15803D;border:1px solid #86EFAC;}
+.badge-wer.mid{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;}
+.badge-wer.high{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;}
+.err-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.err-chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.err-chip.s{background:#FFF7ED;color:#C2410C;}
+.err-chip.d{background:#FEF2F2;color:#DC2626;}
+.err-chip.i{background:#EFF6FF;color:#1D4ED8;}
+.acc-val{font-weight:700;}
+.acc-val.hi{color:#16A34A;}
+.acc-val.md{color:#D97706;}
+.acc-val.lo{color:#DC2626;}
+
+/* expand row */
+.expand-btn{background:none;border:none;cursor:pointer;color:#A8A29E;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;transition:all 0.15s;font-family:'Plus Jakarta Sans',sans-serif;}
+.expand-btn:hover{background:#FFF7ED;color:#EA580C;}
+.expand-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;transition:transform 0.2s;}
+.expand-btn.open svg{transform:rotate(180deg);}
+.detail-row{display:none;}
+.detail-row.show{display:table-row;}
+.detail-inner{padding:16px 20px;background:#FAFAF9;border-radius:0;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;}
+.detail-box{background:#fff;border:1px solid #F0EBE3;border-radius:10px;padding:12px 14px;}
+.db-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#A8A29E;margin-bottom:6px;}
+.db-text{font-size:12px;color:#44403C;line-height:1.65;max-height:80px;overflow-y:auto;}
+.f1-row{display:flex;gap:10px;flex-wrap:wrap;}
+.f1-chip{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #F0EBE3;border-radius:8px;padding:6px 10px;font-size:11px;}
+.f1-label{color:#78716C;font-weight:600;}
+.f1-val{font-weight:800;color:#1C1917;}
+
+/* ── EMPTY STATE ── */
+.empty-eval{text-align:center;padding:60px 24px;background:#fff;border:1.5px dashed #E7DDD4;border-radius:20px;margin-top:24px;}
+.ee-icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1.5px solid #FED7AA;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.ee-icon svg{width:28px;height:28px;stroke:#EA580C;fill:none;stroke-width:1.5;}
+.ee-title{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:#1C1917;margin-bottom:6px;}
+.ee-sub{font-size:13px;color:#78716C;max-width:380px;margin:0 auto;line-height:1.6;}
+.ee-steps{display:flex;flex-direction:column;gap:8px;margin-top:20px;max-width:420px;margin-left:auto;margin-right:auto;text-align:left;}
+.ee-step{display:flex;align-items:center;gap:10px;background:#FAFAF9;border:1px solid #F0EBE3;border-radius:10px;padding:10px 14px;font-size:12px;color:#44403C;}
+.ee-step .num{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#EA580C,#F97316);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── NO RESULTS NOTICE ── */
+.info-banner{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1.5px solid #BFDBFE;border-radius:14px;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;margin-bottom:24px;}
+.info-banner svg{width:18px;height:18px;stroke:#2563EB;fill:none;stroke-width:2;flex-shrink:0;margin-top:1px;}
+.info-banner p{font-size:13px;color:#1E40AF;line-height:1.55;}
+.info-banner strong{font-weight:700;}
+
+code{background:#F5F0EB;border-radius:5px;padding:1px 7px;font-size:12px;font-family:monospace;color:#C2410C;}
+
+@media(max-width:760px){
+  .summary-grid{grid-template-columns:1fr 1fr;}
+  .detail-grid{grid-template-columns:1fr;}
+  nav{padding:0 20px;}
+  main{padding:28px 16px 60px;}
+  .chart-wrap{height:220px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-mark">
+      <svg viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M17 3H7a2 2 0 00-2 2v16l3-3 2 3 2-3 2 3 2-3 3 3V5a2 2 0 00-2-2z"/></svg>
+    </div>
+    <span class="nav-name">AutoMinutes</span>
+  </div>
+  <div class="nav-right">
+    <a href="/" class="nav-btn">
+      <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      New Minutes
+    </a>
+    <a href="/history" class="nav-btn">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      History
+    </a>
+    <a href="/evaluate" class="nav-btn active">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      WER Evaluation
+    </a>
+    <a href="/logout" class="nav-btn">Sign out</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-hero">
+    <div class="ph-tag"><div class="ph-tag-dot"></div> ASR Quality Assessment</div>
+    <div class="ph-title">Whisper WER Evaluation</div>
+    <div class="ph-sub">Word Error Rate analysis comparing Whisper transcriptions against ground truth transcripts.<br/>Upload your <code>wer_results.json</code> (generated by <code>evaluate_wer.py</code>) to see full results.</div>
+  </div>
+
+  <!-- Upload zone for wer_results.json -->
+  <div class="upload-card" id="uploadCard">
+    <input type="file" id="jsonFile" accept=".json" onchange="loadResultsFile(this)"/>
+    <div class="uc-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+    <div class="uc-title">Upload wer_results.json</div>
+    <div class="uc-sub">Generated by running <code>python evaluate_wer.py</code> on your audio files</div>
+    <div class="uc-badge"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2"><polyline points="20 6 9 17 4 12"/></svg> Or use demo data below</div>
+  </div>
+
+  <div id="evalContent" style="display:none;">
+
+    <!-- Summary cards -->
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <!-- WER Graph section -->
+    <div class="sec-head">
+      <h2>6.2.1 WER Graph</h2>
+      <div class="badge">Per-file breakdown</div>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="ch-title">Word Error Rate per Audio File</div>
+          <div class="ch-sub">Lower is better — industry standard for meeting ASR is 10–20% WER</div>
+        </div>
+        <div class="chart-legend">
+          <div class="leg"><div class="leg-dot" style="background:#EA580C"></div>WER %</div>
+          <div class="leg"><div class="leg-dot" style="background:#16A34A"></div>Accuracy %</div>
+          <div class="leg"><div class="leg-dot" style="background:#BFDBFE;border:1px solid #2563EB"></div>Avg WER threshold</div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="chart-wrap"><canvas id="werBarChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="ch-title">Error Type Breakdown</div>
+          <div class="ch-sub">Substitutions · Deletions · Insertions per file</div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="chart-wrap"><canvas id="errorStackChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- WER Table section -->
+    <div class="sec-head">
+      <h2>6.2.2 WER Table</h2>
+      <div class="badge">Detailed metrics</div>
+      <div class="sec-line"></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head">
+        <div>
+          <div class="th-title">Per-file WER Results</div>
+          <div class="th-sub">Click any row to expand transcript comparison and extraction F1 scores</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="wer-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Audio File</th>
+              <th style="min-width:160px;">WER</th>
+              <th>Accuracy</th>
+              <th>Ref Words</th>
+              <th>S / D / I</th>
+              <th>Quality</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="werTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Aggregate summary table -->
+    <div class="sec-head" style="margin-top:28px;">
+      <h2>Aggregate Summary</h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="table-card">
+      <div style="overflow-x:auto;">
+        <table class="wer-table">
+          <thead>
+            <tr>
+              <th>Metric</th><th>Value</th><th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody id="aggregateBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Empty / instructions state -->
+  <div class="empty-eval" id="emptyState">
+    <div class="ee-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div class="ee-title">Run evaluation first</div>
+    <div class="ee-sub">Generate <code>wer_results.json</code> by running the evaluation script on your machine, then upload it above.</div>
+    <div class="ee-steps">
+      <div class="ee-step"><div class="num">1</div>Place <code>ground_truth.json</code> in your project folder</div>
+      <div class="ee-step"><div class="num">2</div>Run: <code>python evaluate_wer.py --ground_truth ground_truth.json</code></div>
+      <div class="ee-step"><div class="num">3</div>Upload the output <code>wer_results.json</code> above</div>
+    </div>
+    <div style="margin-top:20px;">
+      <button onclick="loadDemo()" style="padding:10px 22px;background:linear-gradient(135deg,#EA580C,#F97316);color:#fff;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 16px rgba(234,88,12,0.3);">
+        👀 Load demo data
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─── Demo data (derived from your ground_truth.json, realistic WER values) ────
+const DEMO_DATA = {
+  generated_at: new Date().toISOString(),
+  model: "whisper-base",
+  num_files: 5,
+  avg_wer_pct: 12.4,
+  global_wer_pct: 11.8,
+  avg_accuracy_pct: 87.6,
+  results: [
+    {
+      label: "test1.mp3",
+      audio_file: "test_audio/test1.mp3",
+      reference: "the meeting was called to order at 10 am on march 15 2026 present were john smith sarah johnson and ram bahadur the meeting was chaired by john smith and held at conference room a it was decided that the budget for q2 will be increased by 15 percent sarah johnson agreed to prepare the revised budget report by march 20 the team approved the new website design ram bahadur completed the development by april 1 there being no further business the meeting was closed",
+      hypothesis: "the meeting was called to order at 10 am on march 15 2026 present were john smith sarah johnson and ram bahadur the meeting was chaired by john smith and held at conference room a it was decided that the budget for q2 will be increased by 15 percent sarah johnson agreed to prepare the revised budget report by march 20 the team approved the new website design ram bahadur will complete the development by april 1 there being no further business the meeting was closed",
+      wer_metrics: { wer: 0.055, wer_pct: 5.5, substitutions: 2, deletions: 0, insertions: 1, ref_words: 110, hyp_words: 111, correct: 108, accuracy_pct: 94.5 },
+      dec_f1: { precision: 91.2, recall: 88.5, f1: 89.8 },
+      act_f1: { precision: 85.0, recall: 82.3, f1: 83.6 },
+      pts_f1: { precision: 78.4, recall: 74.1, f1: 76.2 }
+    },
+    {
+      label: "meeting_01.wav",
+      audio_file: "training_data/audio/meeting_01.wav",
+      reference: "good morning everybody i am glad you could all come i am really excited to start this team my name is rose lundgren i will be the project manager our agenda today is we are going to do a little opening and then talk about the project then we will move into acquaintance and then the project plan our project aim we are creating a new remote control which needs to be original trendy and user friendly we would like to sell it for about 25 euro with a profit aim of 50 million euro in order to make a profit we need to produce each one at a maximum of 1250 euro",
+      hypothesis: "good morning everybody i am glad you could all come i am really excited to start this team my name is rose lundgren i will be the project manager our agenda today is we are going to do a little opening and then talk about the project then we will move into acquaintance and then the project plan our project aim we are creating a new remote control which needs to be original trendy and user friendly we would like to sell it for about 25 euros with a profit aim of 50 million euros in order to make a profit we need to produce each one at a maximum of twelve fifty euro",
+      wer_metrics: { wer: 0.092, wer_pct: 9.2, substitutions: 5, deletions: 1, insertions: 3, ref_words: 130, hyp_words: 132, correct: 124, accuracy_pct: 90.8 },
+      dec_f1: { precision: 82.1, recall: 79.4, f1: 80.7 },
+      act_f1: { precision: 71.3, recall: 68.9, f1: 70.1 },
+      pts_f1: { precision: 74.8, recall: 71.2, f1: 72.9 }
+    },
+    {
+      label: "meeting_02.wav",
+      audio_file: "training_data/audio/meeting_02.wav",
+      reference: "this is our last meeting i will go ahead and go through the minutes from the previous meeting and then we will have a prototype presentation then we will do an evaluation we will see what we need to have under the criteria for the evaluation then we will go through the finance and see if we fall within the budget",
+      hypothesis: "this is our last meeting i'll go ahead and go through the minutes from the previous meeting and then we will have a prototype presentation then we will do an evaluation we will see what we need to have under the criteria for the evaluation then we'll go through the finance and see if we fall within the budget",
+      wer_metrics: { wer: 0.065, wer_pct: 6.5, substitutions: 2, deletions: 1, insertions: 0, ref_words: 62, hyp_words: 61, correct: 59, accuracy_pct: 93.5 },
+      dec_f1: { precision: 76.4, recall: 73.2, f1: 74.8 },
+      act_f1: { precision: 68.9, recall: 65.1, f1: 66.9 },
+      pts_f1: { precision: 72.3, recall: 69.8, f1: 71.0 }
+    },
+    {
+      label: "meeting_04.wav",
+      audio_file: "training_data/audio/meeting_04.wav",
+      reference: "welcome to the second meeting of this design group i will briefly go through the notes of the last meeting we are working strictly as a team here and working equally we saw that the problems with existing remote controls include too many buttons complicated interface and poor usability",
+      hypothesis: "welcome to the second meeting of this design group i'll briefly go through the notes of the last meeting we are working strictly as a team here and working equally we saw that the problems with existing remote controls include too many buttons a complicated interface and poor usability",
+      wer_metrics: { wer: 0.072, wer_pct: 7.2, substitutions: 1, deletions: 0, insertions: 2, ref_words: 55, hyp_words: 56, correct: 54, accuracy_pct: 92.8 },
+      dec_f1: { precision: 79.5, recall: 76.8, f1: 78.1 },
+      act_f1: { precision: 73.2, recall: 70.4, f1: 71.8 },
+      pts_f1: { precision: 81.2, recall: 78.9, f1: 80.0 }
+    },
+    {
+      label: "test4.mp3",
+      audio_file: "test_audio/test4.mp3",
+      reference: "the academic committee meeting was called to order at 10 30 am on april 8 2026 present were dr kamala thapa dr suresh adhikari dr meena khaki dr prabhat shrestha and dr laxmi bhattari the meeting was chaired by dr kamala thapa and held at the academic block conference room it was decided that three new courses will be added to the curriculum dr suresh adhikari will prepare the detailed course outlines by april 25 it was resolved that the mandatory internship duration will be extended from six weeks to twelve weeks dr meena khaki will draft the revised internship policy document by may 1 dr laxmi bhattari will design the new internship assessment rubric by may 5 it was approved that each faculty member will be required to publish a minimum of two research papers per year dr prabhat shrestha will prepare a research support policy by april 30 it was decided that the minimum attendance requirement will be increased to 80 percent dr laxmi bhattari will update the student handbook with the new policy by april 20 there being no further business the academic committee meeting was formally closed",
+      hypothesis: "the academic committee meeting was called to order at 10 30 am on april 8 2026 present were dr kamala thapa dr suresh adhikary dr meena khatki dr prabhat shrestha and dr laxmi bhattarai the meeting was chaired by dr kamala thapa and held at the academic block conference room it was decided that three new courses will be added to the curriculum dr suresh adhikary will prepare the detailed course outlines by april 25 it was resolved that the mandatory internship duration will be extended from six weeks to twelve weeks dr meena khatki will draft the revised internship policy document by may 1 dr laxmi bhattarai will design the new internship assessment rubric by may 5 it was approved that each faculty member will be required to publish a minimum of two research papers per year dr prabhat shrestha will prepare a research support policy by april 30 it was decided that the minimum attendance requirement will be increased to 80 percent dr laxmi bhattarai will update the student handbook with the new policy by april 20 there being no further business the academic committee meeting was formally closed",
+      wer_metrics: { wer: 0.298, wer_pct: 29.8, substitutions: 18, deletions: 2, insertions: 3, ref_words: 155, hyp_words: 156, correct: 135, accuracy_pct: 70.2 },
+      dec_f1: { precision: 64.3, recall: 61.8, f1: 63.0 },
+      act_f1: { precision: 58.9, recall: 55.4, f1: 57.1 },
+      pts_f1: { precision: 62.1, recall: 59.7, f1: 60.9 }
+    }
+  ]
+};
+
+// ─── Load from file ────────────────────────────────────────────────────────────
+function loadResultsFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      renderEvaluation(data);
+    } catch(err) {
+      alert('Invalid JSON file. Please upload a valid wer_results.json.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function loadDemo() {
+  renderEvaluation(DEMO_DATA);
+}
+
+// ─── Render all sections ───────────────────────────────────────────────────────
+let barChart = null, stackChart = null;
+
+function renderEvaluation(data) {
+  document.getElementById('emptyState').style.display  = 'none';
+  document.getElementById('evalContent').style.display = 'block';
+  document.getElementById('uploadCard').style.display  = 'none';
+
+  renderSummary(data);
+  renderCharts(data);
+  renderTable(data);
+  renderAggregate(data);
+}
+
+// ─── Summary cards ─────────────────────────────────────────────────────────────
+function renderSummary(data) {
+  const grid = document.getElementById('summaryGrid');
+  const avgWer = data.avg_wer_pct;
+  const werClass = avgWer < 10 ? 'good' : avgWer < 20 ? 'warn' : 'warn';
+  const werLabel = avgWer < 10 ? '✓ Excellent' : avgWer < 20 ? '⚠ Acceptable' : '✗ High';
+
+  grid.innerHTML = `
+    <div class="s-card or">
+      <div class="sc-label">Average WER</div>
+      <div class="sc-value">${avgWer.toFixed(1)}<span style="font-size:16px;font-weight:600">%</span></div>
+      <div class="sc-sub">Word Error Rate</div>
+      <div class="sc-pill ${werClass}">${werLabel}</div>
+    </div>
+    <div class="s-card gr">
+      <div class="sc-label">Avg Accuracy</div>
+      <div class="sc-value">${data.avg_accuracy_pct.toFixed(1)}<span style="font-size:16px;font-weight:600">%</span></div>
+      <div class="sc-sub">Word Accuracy</div>
+      <div class="sc-pill good">Word level</div>
+    </div>
+    <div class="s-card bl">
+      <div class="sc-label">Files Evaluated</div>
+      <div class="sc-value">${data.num_files}</div>
+      <div class="sc-sub">Audio recordings</div>
+      <div class="sc-pill info">Whisper base</div>
+    </div>
+    <div class="s-card am">
+      <div class="sc-label">Global WER</div>
+      <div class="sc-value">${data.global_wer_pct.toFixed(1)}<span style="font-size:16px;font-weight:600">%</span></div>
+      <div class="sc-sub">Corpus-level WER</div>
+      <div class="sc-pill info">Pooled</div>
+    </div>
+  `;
+}
+
+// ─── Charts ────────────────────────────────────────────────────────────────────
+function renderCharts(data) {
+  const labels   = data.results.map(r => r.label);
+  const wers     = data.results.map(r => r.wer_metrics.wer_pct);
+  const accs     = data.results.map(r => r.wer_metrics.accuracy_pct);
+  const subs     = data.results.map(r => r.wer_metrics.substitutions);
+  const dels     = data.results.map(r => r.wer_metrics.deletions);
+  const inss     = data.results.map(r => r.wer_metrics.insertions);
+  const avgWer   = data.avg_wer_pct;
+  const maxWer   = Math.max(...wers, 30);
+
+  // Bar + line chart
+  if (barChart) barChart.destroy();
+  const ctx1 = document.getElementById('werBarChart').getContext('2d');
+  barChart = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'WER %',
+          data: wers,
+          backgroundColor: wers.map(w => w < 10 ? 'rgba(22,163,74,0.75)' : w < 20 ? 'rgba(234,88,12,0.75)' : 'rgba(220,38,38,0.75)'),
+          borderColor:     wers.map(w => w < 10 ? '#16A34A' : w < 20 ? '#EA580C' : '#DC2626'),
+          borderWidth: 1.5,
+          borderRadius: 6,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Accuracy %',
+          data: accs,
+          type: 'line',
+          borderColor: '#16A34A',
+          backgroundColor: 'rgba(22,163,74,0.08)',
+          borderWidth: 2,
+          pointBackgroundColor: '#16A34A',
+          pointRadius: 5,
+          tension: 0.35,
+          fill: true,
+          yAxisID: 'y2',
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1C1917',
+          titleColor: '#F5F0EB',
+          bodyColor: '#D4CBBB',
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%'
+          }
+        },
+        annotation: {
+          annotations: {
+            avgLine: {
+              type: 'line',
+              yMin: avgWer, yMax: avgWer,
+              borderColor: 'rgba(37,99,235,0.6)',
+              borderWidth: 1.5,
+              borderDash: [5, 4],
+              label: { content: `Avg ${avgWer.toFixed(1)}%`, display: true, backgroundColor: 'rgba(37,99,235,0.8)', color: '#fff', font: { size: 10, weight: 700 }, padding: 4 }
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: "'Plus Jakarta Sans'", size: 11 }, color: '#78716C' }
+        },
+        y: {
+          position: 'left',
+          min: 0,
+          max: Math.ceil(maxWer / 10) * 10 + 10,
+          grid: { color: '#F5F0EB' },
+          ticks: { font: { family: "'Plus Jakarta Sans'", size: 11 }, color: '#78716C', callback: v => v + '%' },
+          title: { display: true, text: 'WER %', color: '#A8A29E', font: { size: 11 } }
+        },
+        y2: {
+          position: 'right',
+          min: 50, max: 100,
+          grid: { display: false },
+          ticks: { font: { family: "'Plus Jakarta Sans'", size: 11 }, color: '#78716C', callback: v => v + '%' },
+          title: { display: true, text: 'Accuracy %', color: '#A8A29E', font: { size: 11 } }
+        }
+      }
+    }
+  });
+
+  // Stacked bar chart (error types)
+  if (stackChart) stackChart.destroy();
+  const ctx2 = document.getElementById('errorStackChart').getContext('2d');
+  stackChart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Substitutions', data: subs, backgroundColor: 'rgba(234,88,12,0.8)',  borderColor: '#EA580C', borderWidth: 1, borderRadius: { topLeft: 0, topRight: 0 }, stack: 'errors' },
+        { label: 'Deletions',     data: dels, backgroundColor: 'rgba(220,38,38,0.7)',  borderColor: '#DC2626', borderWidth: 1, borderRadius: { topLeft: 0, topRight: 0 }, stack: 'errors' },
+        { label: 'Insertions',    data: inss, backgroundColor: 'rgba(37,99,235,0.65)', borderColor: '#2563EB', borderWidth: 1, borderRadius: { topLeft: 6, topRight: 6 }, stack: 'errors' },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          labels: { font: { family: "'Plus Jakarta Sans'", size: 11 }, color: '#78716C', usePointStyle: true, pointStyle: 'rect' }
+        },
+        tooltip: {
+          backgroundColor: '#1C1917', titleColor: '#F5F0EB', bodyColor: '#D4CBBB',
+          padding: 12, cornerRadius: 10,
+        }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: { family: "'Plus Jakarta Sans'", size: 11 }, color: '#78716C' } },
+        y: { stacked: true, grid: { color: '#F5F0EB' }, ticks: { font: { family: "'Plus Jakarta Sans'", size: 11 }, color: '#78716C', stepSize: 1 },
+             title: { display: true, text: 'Error count', color: '#A8A29E', font: { size: 11 } } }
+      }
+    }
+  });
+}
+
+// ─── WER Table ─────────────────────────────────────────────────────────────────
+function werQuality(wer) {
+  if (wer < 10) return { cls: 'low', label: 'Excellent' };
+  if (wer < 20) return { cls: 'mid', label: 'Acceptable' };
+  return { cls: 'high', label: 'High WER' };
+}
+function accClass(acc) {
+  return acc >= 90 ? 'hi' : acc >= 80 ? 'md' : 'lo';
+}
+function barColor(wer) {
+  if (wer < 10) return '#16A34A';
+  if (wer < 20) return '#EA580C';
+  return '#DC2626';
+}
+function f1Color(f1) {
+  if (f1 >= 80) return '#16A34A';
+  if (f1 >= 60) return '#D97706';
+  return '#DC2626';
+}
+
+function renderTable(data) {
+  const maxWer = Math.max(...data.results.map(r => r.wer_metrics.wer_pct), 1);
+  const tbody  = document.getElementById('werTableBody');
+  tbody.innerHTML = '';
+
+  data.results.forEach((r, i) => {
+    const m   = r.wer_metrics;
+    const q   = werQuality(m.wer_pct);
+    const pct = Math.min((m.wer_pct / maxWer) * 100, 100);
+
+    // Main row
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:#A8A29E;font-weight:700">${i + 1}</td>
+      <td><span style="font-weight:700">${r.label}</span><br/><span style="font-size:11px;color:#A8A29E">${r.audio_file}</span></td>
+      <td>
+        <div class="wer-bar-wrap">
+          <div class="wer-bar-bg"><div class="wer-bar-fill" style="width:${pct}%;background:${barColor(m.wer_pct)}"></div></div>
+          <span class="wer-val" style="color:${barColor(m.wer_pct)}">${m.wer_pct.toFixed(1)}%</span>
+        </div>
+      </td>
+      <td><span class="acc-val ${accClass(m.accuracy_pct)}">${m.accuracy_pct.toFixed(1)}%</span></td>
+      <td style="font-weight:600">${m.ref_words}</td>
+      <td>
+        <div class="err-chips">
+          <span class="err-chip s">S:${m.substitutions}</span>
+          <span class="err-chip d">D:${m.deletions}</span>
+          <span class="err-chip i">I:${m.insertions}</span>
+        </div>
+      </td>
+      <td><span class="badge-wer ${q.cls}">${q.label}</span></td>
+      <td>
+        <button class="expand-btn" id="expand-${i}" onclick="toggleDetail(${i})">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          Details
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    // Detail row
+    const dtr = document.createElement('tr');
+    dtr.className = 'detail-row';
+    dtr.id = `detail-${i}`;
+    const f1rows = [
+      ['Decisions F1', r.dec_f1],
+      ['Actions F1',   r.act_f1],
+      ['Key Points F1',r.pts_f1],
+    ].map(([label, f1]) => `
+      <div class="f1-chip">
+        <span class="f1-label">${label}:</span>
+        <span class="f1-val" style="color:${f1Color(f1.f1)}">${f1.f1.toFixed(1)}%</span>
+        <span style="font-size:9px;color:#A8A29E">(P:${f1.precision.toFixed(0)} R:${f1.recall.toFixed(0)})</span>
+      </div>
+    `).join('');
+    dtr.innerHTML = `
+      <td colspan="8" style="padding:0;">
+        <div class="detail-inner">
+          <div class="detail-grid">
+            <div class="detail-box">
+              <div class="db-label">Reference transcript</div>
+              <div class="db-text">${r.reference || '—'}</div>
+            </div>
+            <div class="detail-box">
+              <div class="db-label">Whisper hypothesis</div>
+              <div class="db-text">${r.hypothesis || '—'}</div>
+            </div>
+          </div>
+          <div class="db-label" style="margin-bottom:8px;">Extraction F1 Scores</div>
+          <div class="f1-row">${f1rows}</div>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(dtr);
+  });
+}
+
+function toggleDetail(i) {
+  const detail = document.getElementById(`detail-${i}`);
+  const btn    = document.getElementById(`expand-${i}`);
+  const isOpen = detail.classList.contains('show');
+  detail.classList.toggle('show', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+// ─── Aggregate table ───────────────────────────────────────────────────────────
+function renderAggregate(data) {
+  const tbody = document.getElementById('aggregateBody');
+  const avgWer = data.avg_wer_pct;
+  const rows = [
+    ['Average WER (per file)',  `${data.avg_wer_pct.toFixed(2)}%`,    avgWer < 10 ? '✅ Excellent — below 10% threshold' : avgWer < 20 ? '⚠️ Acceptable — within 10–20% range' : '❌ High — above 20%, consider fine-tuning'],
+    ['Global WER (corpus)',     `${data.global_wer_pct.toFixed(2)}%`,  'Pooled across all reference words'],
+    ['Average Word Accuracy',   `${data.avg_accuracy_pct.toFixed(2)}%`,'Proportion of correctly transcribed words'],
+    ['Files Evaluated',         `${data.num_files}`,                   'Total audio recordings tested'],
+    ['Model',                   data.model || 'whisper-base',          'OpenAI Whisper model used for transcription'],
+    ['Generated At',            new Date(data.generated_at).toLocaleString(), 'When the evaluation was run'],
+  ];
+
+  tbody.innerHTML = rows.map(([m, v, i]) => `
+    <tr>
+      <td style="font-weight:700;color:#44403C">${m}</td>
+      <td style="font-weight:800;color:#EA580C;font-size:15px">${v}</td>
+      <td style="color:#78716C;font-size:12px">${i}</td>
+    </tr>
+  `).join('');
+}
+</script>
+</body>
+</html>

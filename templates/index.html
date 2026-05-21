@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AutoMinutes — Generate</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,700;1,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#FFFBF7;min-height:100vh;color:#1C1917;}
+
+/* ── NAV ────────────────────────────────────── */
+nav{
+  background:#fff;border-bottom:1px solid #F5F0EB;
+  padding:0 40px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(234,88,12,0.06);
+}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-mark{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(135deg,#EA580C,#F97316);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(234,88,12,0.3);
+}
+.nav-mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;}
+.nav-name{font-family:'Fraunces',serif;font-size:21px;font-weight:700;color:#1C1917;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-pill{
+  font-size:11px;font-weight:700;letter-spacing:0.3px;
+  background:#FFF7ED;border:1px solid #FED7AA;
+  color:#C2410C;border-radius:20px;padding:4px 12px;
+}
+.nav-out{
+  font-size:12px;font-weight:600;color:#78716C;
+  border:1.5px solid #E7E5E4;border-radius:9px;padding:7px 14px;
+  text-decoration:none;background:#fff;transition:all 0.2s;
+}
+.nav-out:hover{color:#1C1917;border-color:#D6D3D1;background:#FAFAF9;}
+
+/* ── MAIN ───────────────────────────────────── */
+main{max-width:740px;margin:0 auto;padding:56px 24px 90px;}
+
+/* ── HERO ───────────────────────────────────── */
+.hero{text-align:center;margin-bottom:48px;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#FFF7ED,#FFEDD5);
+  border:1.5px solid #FED7AA;border-radius:24px;
+  padding:7px 18px;margin-bottom:22px;
+  font-size:12px;font-weight:700;color:#C2410C;letter-spacing:0.3px;
+  animation:fadeDown 0.5s ease both;
+}
+.badge-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,#EA580C,#FBBF24);
+  animation:dotPulse 2s ease infinite;
+}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(0.7);opacity:0.5;}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:translateY(0);}}
+
+.hero h1{
+  font-family:'Fraunces',serif;font-size:clamp(36px,5vw,52px);
+  font-weight:700;color:#1C1917;line-height:1.08;
+  margin-bottom:16px;letter-spacing:-1.5px;
+  animation:fadeUp 0.5s 0.1s ease both;
+}
+.hero h1 .orange{
+  background:linear-gradient(135deg,#EA580C,#F97316,#FBBF24);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.hero p{font-size:16px;color:#78716C;max-width:460px;margin:0 auto;line-height:1.7;animation:fadeUp 0.5s 0.2s ease both;}
+
+/* ── STEPS ──────────────────────────────────── */
+.steps{display:flex;align-items:center;justify-content:center;margin-bottom:42px;animation:fadeUp 0.5s 0.25s ease both;}
+.step{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#C4B5A8;transition:color 0.3s;}
+.step.active{color:#EA580C;}
+.step.done{color:#16A34A;}
+.sdot{
+  width:28px;height:28px;border-radius:50%;border:2px solid currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;
+  transition:all 0.3s;
+}
+.step.active .sdot{background:#EA580C;border-color:#EA580C;color:#fff;box-shadow:0 0 0 5px rgba(234,88,12,0.12);}
+.step.done .sdot{background:#16A34A;border-color:#16A34A;color:#fff;}
+.sline{width:44px;height:2px;background:#F5F0EB;border-radius:2px;margin:0 8px;}
+
+/* ── CARDS ──────────────────────────────────── */
+.card{
+  background:#fff;border:1.5px solid #F0EBE3;border-radius:20px;
+  overflow:hidden;margin-bottom:16px;
+  box-shadow:0 2px 20px rgba(234,88,12,0.05);
+  animation:cardIn 0.5s ease both;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.card:hover{border-color:#FED7AA;box-shadow:0 6px 28px rgba(234,88,12,0.1);}
+.card:nth-child(1){animation-delay:0.3s;}
+.card:nth-child(2){animation-delay:0.4s;}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.card-head{
+  padding:20px 24px 16px;border-bottom:1px solid #FAF6F2;
+  display:flex;align-items:center;gap:14px;
+}
+.c-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.c-icon.coral{background:#FFF7ED;}
+.c-icon.amber{background:#FFFBEB;}
+.c-icon.coral svg{stroke:#EA580C;}
+.c-icon.amber svg{stroke:#D97706;}
+.c-icon svg{width:20px;height:20px;fill:none;stroke-width:1.8;}
+.head-title{font-size:15px;font-weight:700;color:#1C1917;margin-bottom:2px;}
+.head-sub{font-size:12px;color:#A8A29E;line-height:1.4;}
+.card-body{padding:24px;}
+
+/* ── UPLOAD ─────────────────────────────────── */
+.upload-zone{
+  border:2px dashed #E7DDD4;border-radius:16px;
+  padding:50px 24px;text-align:center;cursor:pointer;
+  background:#FAFAF9;position:relative;transition:all 0.25s;
+}
+.upload-zone:hover,.upload-zone.drag{
+  border-color:#EA580C;background:#FFF7ED;
+  box-shadow:0 0 0 4px rgba(234,88,12,0.08);
+}
+.upload-zone.selected{border-color:#16A34A;border-style:solid;background:#F0FDF4;}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+
+.upload-ring{
+  width:76px;height:76px;border-radius:50%;
+  background:linear-gradient(135deg,#FFF7ED,#FFEDD5);
+  border:2px solid #FED7AA;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 18px;transition:all 0.3s;
+}
+.upload-zone:hover .upload-ring,.upload-zone.drag .upload-ring{
+  background:linear-gradient(135deg,#EA580C,#F97316);
+  border-color:transparent;
+  box-shadow:0 8px 24px rgba(234,88,12,0.35);
+  transform:scale(1.08);
+}
+.upload-zone.selected .upload-ring{
+  background:linear-gradient(135deg,#16A34A,#22C55E);
+  border-color:transparent;box-shadow:0 8px 24px rgba(22,163,74,0.3);
+}
+.upload-ring svg{width:30px;height:30px;stroke:#EA580C;fill:none;stroke-width:1.8;transition:stroke 0.25s;}
+.upload-zone:hover .upload-ring svg,.upload-zone.drag .upload-ring svg,.upload-zone.selected .upload-ring svg{stroke:#fff;}
+
+.upload-title{font-size:16px;font-weight:700;color:#1C1917;margin-bottom:6px;}
+.upload-sub{font-size:13px;color:#78716C;}
+.fmts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+.fmt{font-size:11px;font-weight:600;color:#78716C;background:#F5F5F4;border:1px solid #E7E5E4;border-radius:6px;padding:3px 9px;}
+
+/* audio player */
+.audio-card{
+  display:none;margin-top:14px;
+  background:linear-gradient(135deg,#F0FDF4,#DCFCE7);
+  border:1.5px solid #86EFAC;border-radius:12px;padding:14px 16px;
+}
+.audio-card.show{display:flex;align-items:center;gap:12px;}
+.audio-card svg{width:20px;height:20px;stroke:#16A34A;fill:none;stroke-width:1.8;flex-shrink:0;}
+.a-info{flex:1;min-width:0;}
+.a-name{font-size:13px;font-weight:700;color:#15803D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.a-size{font-size:11px;color:#86EFAC;margin-top:1px;}
+audio{width:100%;margin-top:8px;height:32px;}
+
+/* AI notice */
+.ai-notice{
+  background:linear-gradient(135deg,#FFF7ED,#FFFBEB);
+  border:1.5px solid #FED7AA;border-radius:12px;
+  padding:14px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:22px;
+}
+.ai-notice svg{width:16px;height:16px;stroke:#EA580C;fill:none;stroke-width:2;flex-shrink:0;margin-top:2px;}
+.ai-notice p{font-size:13px;color:#57534E;line-height:1.55;}
+.ai-notice strong{color:#C2410C;font-weight:700;}
+
+/* fields */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.fg.full{grid-template-columns:1fr;}
+.field label{display:block;font-size:12px;font-weight:700;color:#44403C;margin-bottom:6px;}
+.field label .auto{font-size:9px;font-weight:700;background:#F0FDF4;color:#15803D;border-radius:4px;padding:1px 7px;margin-left:6px;letter-spacing:0;}
+.field input{
+  width:100%;background:#FAFAF9;border:1.5px solid #E7E5E4;border-radius:10px;
+  padding:11px 14px;font-size:13.5px;color:#1C1917;
+  font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:all 0.2s;
+}
+.field input::placeholder{color:#D4CBBB;}
+.field input:focus{border-color:#EA580C;background:#fff;box-shadow:0 0 0 3px rgba(234,88,12,0.1);}
+
+/* Generate button */
+.gen-btn{
+  width:100%;margin-top:10px;padding:15px;border:none;border-radius:13px;
+  background:linear-gradient(135deg,#EA580C 0%,#F97316 50%,#FBBF24 100%);
+  background-size:200% 100%;background-position:0% 0%;
+  color:#fff;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 24px rgba(234,88,12,0.38);
+  transition:all 0.3s;position:relative;overflow:hidden;
+}
+.gen-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:translateX(-100%);transition:transform 0.6s;
+}
+.gen-btn:hover::after{transform:translateX(100%);}
+.gen-btn:hover{background-position:100% 0%;transform:translateY(-2px);box-shadow:0 12px 36px rgba(234,88,12,0.45);}
+.gen-btn:active{transform:translateY(0);}
+.gen-btn:disabled{background:linear-gradient(135deg,#E5E7EB,#F3F4F6);color:#9CA3AF;cursor:not-allowed;transform:none;box-shadow:none;}
+.gen-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;}
+
+/* Processing */
+.processing{
+  display:none;background:#fff;border:1.5px solid #F0EBE3;border-radius:16px;
+  padding:28px 24px;text-align:center;margin-top:16px;
+  box-shadow:0 4px 24px rgba(234,88,12,0.06);
+}
+.processing.show{display:block;}
+.proc-ring{
+  width:48px;height:48px;border-radius:50%;
+  border:3px solid #FFEDD5;border-top-color:#EA580C;
+  animation:spin 0.8s linear infinite;margin:0 auto 16px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.proc-title{font-size:15px;font-weight:700;color:#1C1917;margin-bottom:14px;}
+.proc-list{list-style:none;display:inline-flex;flex-direction:column;gap:4px;text-align:left;}
+.proc-step{display:flex;align-items:center;gap:9px;font-size:13px;color:#A8A29E;padding:6px 10px;border-radius:9px;transition:all 0.3s;}
+.proc-step.active{color:#C2410C;background:#FFF7ED;font-weight:600;}
+.proc-step.done{color:#15803D;}
+.pdot{width:7px;height:7px;border-radius:50%;background:#E7E5E4;flex-shrink:0;transition:background 0.3s;}
+.proc-step.active .pdot{background:#EA580C;animation:blink 1s ease infinite;}
+.proc-step.done .pdot{background:#16A34A;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+/* error box */
+.err-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:13px 16px;font-size:13px;color:#DC2626;display:flex;align-items:center;gap:8px;margin-bottom:20px;}
+
+@media(max-width:600px){.fg{grid-template-columns:1fr;}nav{padding:0 20px;}main{padding:32px 16px 60px;}.steps{display:none;}.card-body{padding:18px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-mark"><svg viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M17 3H7a2 2 0 00-2 2v16l3-3 2 3 2-3 2 3 2-3 3 3V5a2 2 0 00-2-2z"/></svg></div>
+    <span class="nav-name">AutoMinutes</span>
+  </div>
+  <div class="nav-right">
+    <span class="nav-pill">Admin</span>
+    <a href="/history" class="nav-out">History</a>
+    <a href="/logout" class="nav-out">Sign out</a>
+  </div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="hero-badge"><div class="badge-dot"></div> AI-Powered Minutes Generator</div>
+    <h1>Upload once.<br/><span class="orange">Minutes write themselves.</span></h1>
+    <p>Drop your meeting recording — AI transcribes everything and generates fully formatted professional minutes automatically.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="s1"><div class="sdot">1</div>Upload audio</div>
+    <div class="sline"></div>
+    <div class="step" id="s2"><div class="sdot">2</div>Confirm details</div>
+    <div class="sline"></div>
+    <div class="step" id="s3"><div class="sdot">3</div>Get minutes</div>
+  </div>
+
+  {% if error %}
+  <div class="err-box">
+    <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#DC2626;fill:none;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form id="mainForm" method="POST" action="/generate" enctype="multipart/form-data">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="c-icon coral"><svg viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm12 0c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z"/></svg></div>
+        <div><div class="head-title">Meeting recording</div><div class="head-sub">AI extracts date, attendees, agenda and decisions from your audio automatically</div></div>
+      </div>
+      <div class="card-body">
+        <div class="upload-zone" id="dropZone">
+          <input type="file" name="audio_file" id="audioFile" accept="audio/*,video/*" required/>
+          <div class="upload-ring">
+            <svg viewBox="0 0 24 24" id="upIcon"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          </div>
+          <div class="upload-title" id="upTitle">Drop your audio file here</div>
+          <div class="upload-sub" id="upSub">or click to browse from your computer</div>
+          <div class="fmts"><span class="fmt">MP3</span><span class="fmt">WAV</span><span class="fmt">M4A</span><span class="fmt">MP4</span><span class="fmt">WEBM</span><span class="fmt">OGG</span></div>
+        </div>
+        <div class="audio-card" id="audioCard">
+          <svg viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm12 0c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z"/></svg>
+          <div class="a-info">
+            <div class="a-name" id="aName"></div>
+            <div class="a-size" id="aSize"></div>
+            <audio id="audioEl" controls></audio>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="c-icon amber"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div><div class="head-title">Meeting details</div><div class="head-sub">Only 2 fields required — everything else is auto-extracted from your audio</div></div>
+      </div>
+      <div class="card-body">
+        <div class="ai-notice">
+          <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <p><strong>AI auto-extracts:</strong> meeting date, time, venue, chairperson, all attendee names, agenda items, decisions and action items — directly from your audio recording.</p>
+        </div>
+
+        <div class="fg">
+          <div class="field"><label>Organization <span style="color:#EA580C">*</span></label><input type="text" name="organization" placeholder="e.g. Tribhuvan University" required/></div>
+          <div class="field"><label>Department <span style="color:#EA580C">*</span></label><input type="text" name="department" placeholder="e.g. Dept. of Management"/></div>
+        </div>
+        <div class="fg">
+          <div class="field"><label>Date<span class="auto">auto</span></label><input type="date" name="meeting_date" id="meetDate"/></div>
+          <div class="field"><label>Time<span class="auto">auto</span></label><input type="text" name="meeting_time" placeholder="e.g. 10:00 AM – 12:00 PM"/></div>
+        </div>
+        <div class="fg">
+          <div class="field"><label>Venue<span class="auto">auto</span></label><input type="text" name="venue" placeholder="Extracted from audio"/></div>
+          <div class="field"><label>Chairperson<span class="auto">auto</span></label><input type="text" name="chairperson" placeholder="Extracted from audio"/></div>
+        </div>
+        <div class="fg full">
+          <div class="field"><label>Additional instructions <span style="font-weight:400;color:#A8A29E;font-size:11px">(optional)</span></label><input type="text" name="instructions" placeholder="e.g. Focus on budget decisions, use formal tone"/></div>
+        </div>
+
+        <button type="submit" class="gen-btn" id="genBtn" disabled>
+          <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Generate Minutes from Audio
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div class="processing" id="processing">
+    <div class="proc-ring"></div>
+    <div class="proc-title">Processing your recording…</div>
+    <ul class="proc-list">
+      <li class="proc-step active" id="ps1"><div class="pdot"></div>Transcribing audio</li>
+      <li class="proc-step" id="ps2"><div class="pdot"></div>Extracting meeting details</li>
+      <li class="proc-step" id="ps3"><div class="pdot"></div>Identifying decisions & action items</li>
+      <li class="proc-step" id="ps4"><div class="pdot"></div>Formatting professional minutes</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+const dropZone=document.getElementById('dropZone'),audioFile=document.getElementById('audioFile'),genBtn=document.getElementById('genBtn');
+document.getElementById('meetDate').value=new Date().toISOString().split('T')[0];
+function handleFile(f){
+  if(!f)return;
+  dropZone.classList.add('selected');
+  document.getElementById('upTitle').textContent=f.name;
+  document.getElementById('upSub').textContent=(f.size/1024/1024).toFixed(2)+' MB · Ready to process';
+  document.getElementById('upIcon').innerHTML='<polyline points="20 6 9 17 4 12"/>';
+  const ac=document.getElementById('audioCard');ac.classList.add('show');
+  document.getElementById('aName').textContent=f.name;
+  document.getElementById('aSize').textContent=(f.size/1024/1024).toFixed(2)+' MB';
+  document.getElementById('audioEl').src=URL.createObjectURL(f);
+  genBtn.disabled=false;
+  const s1=document.getElementById('s1');s1.classList.remove('active');s1.classList.add('done');s1.querySelector('.sdot').textContent='✓';
+  document.getElementById('s2').classList.add('active');
+}
+audioFile.addEventListener('change',()=>handleFile(audioFile.files[0]));
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('drag');});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('drag');const f=e.dataTransfer.files[0];if(f){audioFile.files=e.dataTransfer.files;handleFile(f);}});
+document.getElementById('mainForm').addEventListener('submit',function(){
+  genBtn.disabled=true;
+  genBtn.innerHTML='<div style="width:17px;height:17px;border:2.5px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite"></div> Processing…';
+  document.getElementById('processing').classList.add('show');
+  const s2=document.getElementById('s2');s2.classList.remove('active');s2.classList.add('done');s2.querySelector('.sdot').textContent='✓';
+  document.getElementById('s3').classList.add('active');
+  const steps=['ps1','ps2','ps3','ps4'];let i=0;
+  const iv=setInterval(()=>{
+    if(i>0){document.getElementById(steps[i-1]).classList.remove('active');document.getElementById(steps[i-1]).classList.add('done');}
+    if(i<steps.length){document.getElementById(steps[i]).classList.add('active');i++;}else clearInterval(iv);
+  },2200);
+});
+</script>
+</body>
+</html>
